@@ -224,6 +224,44 @@ See `doc/partner-hashing-inverted-pt.md` for the full adaptation analysis.
 - **BKZ (2025)**: partner hashing provides the load-factor-1 guarantee that
   makes an always-full inverted table practical
 
+## Extension Nomenclature & Codename Candidates
+
+To provide a distinct, memorable identity beyond generic standardisation proposals
+("RISC-V Custom MMU / satp modes 14 & 15"), several candidate names have been formulated
+rooted in the extension's mathematical and architectural properties:
+
+1. **Ajiro (網代 — Woven Lattice / Interconnected Mesh):**
+   Classical Japanese wickerwork mesh. Reflects the inverted page table's flat,
+   hashed mapping lattice (an interconnected mesh bounded by mappings rather than a
+   hierarchical radix tree).
+2. **Kusabi (楔 — Wedge / Keystone):**
+   The 256 B base page serves as the architectural wedge splitting open the radix-tree
+   deadlock without suffering the VAX's metadata explosion.
+3. **Kasen-42 (歌仙 — The 42 Poetic Masters):**
+   Honours the dense spectrum of **42 distinct translation sizes** ($g_n = K \cdot 2^{W \cdot n}$,
+   spanning 256 B to 512 TiB).
+4. **Sudare (簾 — Slatted Partition Screen):**
+   Evokes the SLB segment slicing and residue-based TLB partitioning ($size\_log2 \pmod 4$).
+5. **T-Grain / Morsel-MMU:**
+   Direct architectural attribution linking the 256 B minimum grain ($K=256$) to
+   Tessera's formal proofs and Telix's extent/morsel allocator.
+
+## Role in the Oberon-Class Full-Stack Constellation
+
+This MMU extension forms the hardware anchor of a non-hierarchical, vertically integrated
+clean-slate ecosystem following the tradition of Niklaus Wirth's **Project Oberon**
+(hardware $\leftrightarrow$ microkernel $\leftrightarrow$ compilers $\leftrightarrow$ user interface),
+rather than ad-hoc monolithic hobbyist efforts:
+- **Hardware Ground Truth:** Modelled in Sail and proved in Rocq within Tessera's §G1–G5 trust line;
+  emulated in QEMU.
+- **Operating System Substrate:** Driven natively by **Telix** (coremapless architecture, extent VM,
+  verified software refill handler) and retrofitted experimentally to existing kernels via
+  **Linux-PGCL** and **FreeBSD-PGCL** (page clustering).
+- **Compiler & Language Substrates:** Lowered via **Frankenstein** (multilingual MLIR, arena runtime)
+  and mapped across 25+ language frontends in **Organ-Bank**.
+- **Formal & Agent Substrate:** Formal verification via **Tessera**; agent coordination and
+  reactive interaction via **Sarutahiko**.
+
 ## References
 
 1. Bender, Kuszmaul, Zhou. *Optimal Non-Oblivious Open Addressing.*

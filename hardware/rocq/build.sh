@@ -28,7 +28,9 @@ RIV_INV_SRC="$HW/src/riscv_inverted_pt.sail"
 # checkout it does the one full build.  If the submodules are absent, fall back to
 # whatever opam has installed.
 UC="${ROCQ_UC:-$HOME/.opam/rocq-9.2/lib/coq/user-contrib}"
+GPFSL_PATH="$HOME/.opam/wm/lib/coq/user-contrib/gpfsl"
 export ROCQ_UC="$UC"
+export ROCQFLAGS="-Q $GPFSL_PATH gpfsl"
 if [ -d "$REPO/third_party/stdpp" ] && [ -d "$REPO/third_party/iris" ]; then
   bash "$REPO/third_party/build.sh"
 fi
@@ -80,7 +82,7 @@ sed -i 's/\(Build_.*\)(at level 1)\./\1(at level 0)./' "$HERE/machine_types.v" "
 # --- 4. compile the generated Rocq against SailStdpp + stdpp + iris ---
 # (run from $HERE so machine.v can resolve `Require Import machine_types`)
 cd "$HERE"
-FLAGS="-Q $UC/stdpp stdpp -Q $UC/SailStdpp SailStdpp -Q $UC/iris iris"
+FLAGS="-Q $UC/stdpp stdpp -Q $UC/SailStdpp SailStdpp -Q $UC/iris iris -Q $GPFSL_PATH gpfsl"
 rocq compile $FLAGS machine_types.v
 rocq compile $FLAGS machine.v
 rocq compile $FLAGS machine_encoding.v
@@ -143,7 +145,11 @@ rocq compile $FLAGS riscv_inverted_coherence.v
 rocq compile $FLAGS topology.v
 rocq compile $FLAGS placement.v
 # K1.5 kernel-side capability transport model (pure stdpp, no iris dependency)
-rocq compile $FLAGS cap_transport_model.v
+rocq compile $FLAGS $ROCQFLAGS cap_transport_model.v
+# K1 minimal subset: the machine-interface Iris resources for K1.5
+rocq compile $FLAGS $ROCQFLAGS kernel_specs/k1_minimal.v
+# K1.5 capability transport Iris heap_lang spec
+rocq compile $FLAGS kernel_specs/cap_transport_iris.v
 rocq compile $FLAGS disk_dma_coherence.v
 rocq compile $FLAGS net_dma_coherence.v
 rocq compile $FLAGS iommu_conformance.v
@@ -572,6 +578,19 @@ axiom_free cap_transport_model port_recv_fifo
 axiom_free cap_transport_model has_port_cap_sound
 axiom_free cap_transport_model has_port_cap_replace_nth
 axiom_free cap_transport_model has_port_cap_after_grant
+# K1 minimal subset (kernel_specs/k1_minimal.v): the machine-interface Iris
+# resources for K1.5 — memory/alloc, gpfsl, intc wakeup, SSG-1 scoping.
+axiom_free k1_minimal k1_ipi_wakeup_step
+axiom_free k1_minimal port_owner_cross_domain
+axiom_free k1_minimal heaplang_memory_alloc
+axiom_free k1_minimal heaplang_gpfsl
+axiom_free k1_minimal heaplang_intc_wakeup
+axiom_free k1_minimal heaplang_ssg1_scoping
+# K1.5 capability transport Iris heap_lang spec (cap_transport_iris.v)
+axiom_free cap_transport_iris k1_send_never_drops
+axiom_free cap_transport_iris k1_recv_fifo
+axiom_free cap_transport_iris k1_grant_no_amplification
+axiom_free cap_transport_iris k1_cap_unforgeable
 # SSG-8 disk device: command/completion ring model
 axiom_free disk_proofs disk_default_cmd_not_pending
 axiom_free disk_proofs disk_default_cmp_not_pending
