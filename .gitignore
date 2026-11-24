@@ -20,3 +20,4 @@
 target/
 .scratch-clamp-build.log
 sail_smt_cache
+witnesses/
